@@ -150,6 +150,15 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 ::-webkit-scrollbar{width:4px;}
 ::-webkit-scrollbar-track{background:var(--surface);}
 ::-webkit-scrollbar-thumb{background:var(--border2);}
+.guide{font-size:11px;color:var(--gold2);margin-bottom:6px;}
+@media (max-width:760px){
+.game-main{grid-template-columns:1fr;}
+.game-header{flex-wrap:wrap;gap:6px;}
+.phase-badge{display:none;}
+.card{width:calc(25% - 5px);}
+.title-logo{font-size:52px;}
+.mode-cards{flex-direction:column;align-items:center;}
+}
 </style>
 </head>
 <body>
@@ -159,10 +168,9 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
     <div class="title-logo">NEURAL</div>
     <div class="title-sub">AI Build Battle</div>
     <div class="title-suits"><span>♠</span> <span>♥</span> <span>♦</span> <span>♣</span></div>
-    <p style="color:var(--text2);font-size:12px;max-width:400px;margin:0 auto 24px;line-height:1.7;">Build a complete AI system. Attack your opponent's. Race to Power 20.<br>Learn how AI actually works along the way.</p>
+    <p style="color:var(--text2);font-size:12px;max-width:400px;margin:0 auto 24px;line-height:1.7;">Build a complete AI system. Attack your opponent's. Race to Power 16.<br>Learn how AI actually works along the way.</p>
     <div class="mode-cards" style="justify-content:center;">
       <div class="mode-card" onclick="startGame('ai')"><h3>VS AI</h3><p>Play against an AI opponent. Best for learning the game.</p></div>
-      <div class="mode-card" onclick="startGame('local')"><h3>LOCAL 2P</h3><p>Pass and play with a friend on the same screen.</p></div>
     </div>
     <div style="margin-top:24px;"><button class="btn btn-sm" onclick="showRules()">How to Play</button></div>
     <div style="margin-top:40px;font-family:'Space Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:2px;">54 CARDS · 4 SUITS · 8 COMBOS · 2 JOKERS</div>
@@ -189,7 +197,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
     <div class="player-area" id="player-area">
       <div class="player-label active-player" id="p-label">◆ YOUR SYSTEM</div>
       <div style="display:flex;gap:8px;align-items:center;">
-        <div class="score-display" style="flex:1;"><div id="p-score" class="score-num" style="color:var(--foundation);">0</div><div class="score-label">POWER SCORE / 20</div></div>
+        <div class="score-display" style="flex:1;"><div id="p-score" class="score-num" style="color:var(--foundation);">0</div><div class="score-label">POWER SCORE / 16</div></div>
         <div class="tokens-display"><div class="tokens-label">STABILITY</div><div id="p-tokens" class="tokens-row"></div></div>
       </div>
       <div class="build-zone" id="player-build-zone">
@@ -216,7 +224,6 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
           <button class="action-btn" id="btn-draw" onclick="doAction('draw')">① Draw Card</button>
           <button class="action-btn" id="btn-build" onclick="doAction('build')">② Build</button>
           <button class="action-btn" id="btn-attack" onclick="doAction('attack')">③ Attack</button>
-          <button class="action-btn" id="btn-defend" onclick="doAction('defend')" disabled>④ Defend</button>
           <button class="action-btn" onclick="endTurn()" style="border-color:var(--gold);color:var(--gold);margin-top:4px;">END TURN →</button>
         </div>
       </div>
@@ -228,7 +235,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
     <div class="player-area" id="ai-area">
       <div class="player-label" id="ai-label">◆ AI SYSTEM</div>
       <div style="display:flex;gap:8px;align-items:center;">
-        <div class="score-display" style="flex:1;"><div id="ai-score" class="score-num" style="color:var(--intel);">0</div><div class="score-label">POWER SCORE / 20</div></div>
+        <div class="score-display" style="flex:1;"><div id="ai-score" class="score-num" style="color:var(--intel);">0</div><div class="score-label">POWER SCORE / 16</div></div>
         <div class="tokens-display"><div class="tokens-label">STABILITY</div><div id="ai-tokens" class="tokens-row"></div></div>
       </div>
       <div class="build-zone" id="ai-build-zone">
@@ -244,6 +251,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
     </div>
   </div>
   <div class="hand-area">
+    <div class="guide">First turn: click a BUILD card, press Build, then click the matching slot. You get 2 actions, then press End Turn.</div>
     <div class="hand-label">YOUR HAND — Click card to select, then choose action · <span id="selected-card-name" style="color:var(--gold);">No card selected</span></div>
     <div id="player-hand" class="hand-cards"></div>
   </div>
@@ -269,12 +277,12 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 <div class="modal-overlay" id="rules-overlay">
   <div class="modal" style="max-width:560px;">
     <h2 style="color:var(--gold);margin-bottom:16px;">HOW TO PLAY</h2>
-    <p><strong style="color:var(--text);">Objective:</strong> Fill all 4 Build Zone slots with a combined Power Score of 20+, then survive 1 Survival Round.</p>
+    <p><strong style="color:var(--text);">Objective:</strong> Fill all 4 Build Zone slots with a combined Power Score of 16+, then survive your opponent’s next turn. Holding all 4 Kings wins instantly.</p>
     <p><strong style="color:var(--text);">On your turn, take 2 actions:</strong><br>
     <span style="color:var(--foundation);">DRAW</span> — Take a card from the deck (max 9 in hand)<br>
     <span style="color:var(--foundation);">BUILD</span> — Select a card, click Build, then click a matching slot<br>
     <span style="color:var(--attack);">ATTACK</span> — Select an attack card, click Attack, choose opponent's slot<br>
-    <span style="color:var(--deploy);">DEFEND</span> — Only available when AI attacks you</p>
+    <span style="color:var(--deploy);">DEFEND</span> — When the AI attacks, you choose how to respond</p>
     <p><strong style="color:var(--text);">Suits:</strong> ♠ Foundation (blue) · ♥ Intelligence (red) · ♦ Deployment (green) · ♣ Alignment (purple)</p>
     <p><strong style="color:var(--text);">Combos:</strong> Assemble both cards of a pair in your Build Zone for a bonus + 1 Stability Token.</p>
     <p><strong style="color:var(--gold);">⚡ HALLUCINATION:</strong> Removes any card regardless of power. Returns to deck after use.</p>
@@ -369,7 +377,7 @@ function dealCard(p){if(G.drawPile.length===0)reshuffleDiscard();if(G.drawPile.l
 function reshuffleDiscard(){const hj=G.discardPile.filter(c=>c.id==='j-hallucination');G.drawPile=shuffle(G.discardPile.filter(c=>c.id!=='j-hallucination'));G.discardPile=hj;addLog('system','Deck reshuffled.');}
 function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
 function getPowerScore(p){let s=0;for(const slot of Object.values(G.players[p].buildZone)){if(slot){let pw=slot.power;if(G.players[p].breakthroughSlot===slot.id)pw+=2;s+=pw;}}return s;}
-function getWinThreshold(p){return 20-G.players[p].thresholdBonus;}
+function getWinThreshold(p){return 16-G.players[p].thresholdBonus;}
 function isBuildZoneComplete(p){const bz=G.players[p].buildZone;return bz.foundation&&bz.intelligence&&bz.deployment&&bz.alignment;}
 function checkCombos(p){
   const bz=G.players[p].buildZone;const inZone=Object.values(bz).filter(Boolean).map(c=>c.name);
@@ -389,7 +397,7 @@ function selectCard(cardId,pname){selectedCard={cardId,pname};renderHand();const
 function doAction(action){
   if(G.actionsLeft<=0){addLog('system','No actions left.');return;}
   if(G.currentPlayer!=='player')return;
-  if(action==='draw'){if(G.players.player.hand.length>=9){addLog('system','Hand full.');return;}dealCard('player');G.actionsLeft--;addLog('player','You drew a card.');checkEndTurn();renderAll();return;}
+  if(action==='draw'){const me=G.players.player;if(me.hand.length>=9){const c=selectedCard&&me.hand.find(c=>c.id===selectedCard.cardId);if(!c){addLog('system','Hand full. Select a card, then press Draw to swap it.');return;}me.hand=me.hand.filter(x=>x!==c);G.discardPile.push(c);selectedCard=null;}dealCard('player');G.actionsLeft--;addLog('player','You drew a card.');checkEndTurn();renderAll();return;}
   if(action==='build'){if(!selectedCard){addLog('system','Select a card first.');return;}const card=G.players.player.hand.find(c=>c.id===selectedCard.cardId);if(!card)return;if(card.type==='attack'){addLog('system','Use ATTACK for attack cards.');return;}if(card.type==='defend'){addLog('system','Defense cards are played in response to attacks.');return;}if(card.type==='special'){handleBreakthrough(card);return;}highlightBuildSlots(card);return;}
   if(action==='attack'){if(!selectedCard){addLog('system','Select an attack card first.');return;}const card=G.players.player.hand.find(c=>c.id===selectedCard.cardId);if(!card)return;if(card.type!=='attack'){addLog('system','That is not an attack card.');return;}pendingAttackCard=card;showAttackTargetModal(card);return;}
 }
@@ -410,7 +418,7 @@ function handleSlotClick(pname,slot){
   G.players.player.buildZone[slot]=card;G.players.player.hand=G.players.player.hand.filter(c=>c.id!==card.id);
   G.actionsLeft--;addLog('player','Built '+card.name+' (Power '+card.power+') in '+slot+'.');addLog('player','"'+card.def+'"');
   clearSlotHighlights();selectedCard=null;document.getElementById('selected-card-name').textContent='No card selected';
-  checkCombos('player');checkBuildZoneComplete('player');checkWin();checkEndTurn();renderAll();
+  checkCombos('player');checkBuildZoneComplete('player');checkWin();if(!G.gameOver){checkEndTurn();renderAll();}
 }
 function checkBuildZoneComplete(p){if(isBuildZoneComplete(p)&&!G.players[p].completedFirstTime){G.players[p].completedFirstTime=true;G.players[p].tokens+=2;addLog('combo',(p==='player'?'You':'AI')+' completed Build Zone! +2 tokens.');}}
 function clearSlotHighlights(){['foundation','intelligence','deployment','alignment'].forEach(s=>document.getElementById('p-slot-'+s)?.classList.remove('drop-target'));}
@@ -421,21 +429,42 @@ function showAttackTargetModal(card){
   for(const slot of slots){const c=bz[slot];if(c){const ok=canAttackSlot(card,c);html+=`<button class="target-slot-btn" ${ok?'':'disabled'} onclick="executeAttack('${slot}')">${suitSymbol(c.suit)} ${c.name} (Power ${c.power}) — ${slot.toUpperCase()}${ok?'':' (Protected)'}</button>`;}}
   html+=`</div><div style="margin-top:12px;"><button class="btn btn-sm" onclick="closeModal()">CANCEL</button></div>`;showModal(html);
 }
-function canAttackSlot(attackCard,targetCard){if(G.players.ai.immuneRounds>0)return false;if(attackCard.attackEffect==='hallucination')return true;if(attackCard.attackEffect==='remove-low')return targetCard.power<=2;return true;}
-function executeAttack(targetSlot){
-  closeModal();if(!pendingAttackCard)return;const card=pendingAttackCard;pendingAttackCard=null;
-  const target=G.players.ai.buildZone[targetSlot];if(!target){addLog('system','No card there.');return;}
-  const aiDefCard=findAIDefenseCard(card);
-  if(aiDefCard){
-    const result=resolveDefense(aiDefCard,card,'ai');
-    if(result.blocked){
-      addLog('ai','AI defended with '+aiDefCard.name+'!');G.players.ai.hand=G.players.ai.hand.filter(c=>c.id!==aiDefCard.id);
-      if(aiDefCard.specialDefend==='token')G.players.ai.tokens++;
-      if(aiDefCard.specialDefend==='return'){G.players.player.hand.push(card);addLog('ai','AI Safety returned '+card.name+' to your hand.');}else{G.discardPile.push(card);}
-      G.players.player.hand=G.players.player.hand.filter(c=>c.id!==card.id);G.actionsLeft--;renderAll();checkEndTurn();return;
-    }
-  }
-  applyAttack(card,'player',targetSlot);G.players.player.hand=G.players.player.hand.filter(c=>c.id!==card.id);G.actionsLeft--;checkCombos('ai');checkEndTurn();renderAll();
+function canAttackSlot(a,t){const d=G.players.ai;if(d.immuneRounds>0)return false;if(a.attackEffect==='remove-low')return t.power<=2&&d.breakthroughSlot!==t.id;return true;}
+async function executeAttack(slot){
+  const card=pendingAttackCard;closeModal();
+  if(!card||G.currentPlayer!=='player'||G.actionsLeft<=0||!G.players.ai.buildZone[slot])return;
+  const me=G.players.player,game=G;
+  if(me.freeAttack){me.freeAttack=false;addLog('combo','Free attack used.');}else G.actionsLeft--;
+  selectedCard=null;document.getElementById('selected-card-name').textContent='No card selected';
+  await resolveAttack(card,'player',slot);
+  if(game!==G)return;checkEndTurn();renderAll();
+}
+async function resolveAttack(card,attacker,slot){
+  const who=attacker==='player'?'ai':'player',d=G.players[who],target=d.buildZone[slot];
+  G.players[attacker].hand=G.players[attacker].hand.filter(c=>c.id!==card.id);
+  const usable=d.hand.filter(c=>c.type==='defend'&&resolveDefense(c,card,who).blocked);
+  let choice=null;
+  if(who==='player'){if(usable.length||d.tokens>=2)choice=await askDefense(card,target,usable);}
+  else if(usable.length)choice=usable.sort((a,b)=>a.defendPower-b.defendPower)[0];
+  else if(d.tokens>=2&&target.power>=4)choice='tokens';
+  const name=who==='player'?'You':'AI';
+  if(choice==='tokens'){d.tokens-=2;G.discardPile.push(card);addLog(who,name+' spent 2 tokens to block.');}
+  else if(choice){
+    d.hand=d.hand.filter(c=>c.id!==choice.id);G.discardPile.push(choice);
+    addLog(who,name+' defended with '+choice.name+'!');
+    if(choice.specialDefend==='token')d.tokens++;
+    if(choice.specialDefend==='return'){G.players[attacker].hand.push(card);addLog(who,card.name+' returned to its owner.');}else G.discardPile.push(card);
+  }else applyAttack(card,attacker,slot);
+}
+function askDefense(card,target,usable){
+  return new Promise(done=>{
+    showModal('<h2 style="color:var(--attack)">INCOMING ATTACK</h2><p>'+card.name+' is targeting '+target.name+'.</p><div class="target-select" id="def-options"></div>');
+    const box=document.getElementById('def-options');
+    const add=(label,value)=>{const b=document.createElement('button');b.className='target-slot-btn';b.textContent=label;b.onclick=()=>{closeModal();done(value);};box.appendChild(b);};
+    usable.forEach(c=>add('Defend with '+c.name,c));
+    if(G.players.player.tokens>=2)add('Spend 2 tokens to block','tokens');
+    add('Take the hit',null);
+  });
 }
 function applyAttack(card,attacker,targetSlot){
   const defender=attacker==='player'?'ai':'player';const target=G.players[defender].buildZone[targetSlot];if(!target)return;
@@ -445,12 +474,8 @@ function applyAttack(card,attacker,targetSlot){
   else if(card.attackEffect==='discard-random'){const hand=G.players[defender].hand;if(hand.length>0){const idx=Math.floor(Math.random()*hand.length);const d=hand[idx];G.players[defender].hand=hand.filter((_,i)=>i!==idx);G.discardPile.push(d);G.discardPile.push(card);addLog('attack','Prompt Injection forced random discard.');}else G.discardPile.push(card);}
   checkCombos(defender);
 }
-function findAIDefenseCard(attackCard){
-  const hand=G.players.ai.hand;const defCards=hand.filter(c=>c.type==='defend');if(defCards.length===0)return null;
-  defCards.sort((a,b)=>b.defendPower-a.defendPower);const dc=defCards[0];
-  if(dc.id==='a-7'&&attackCard.power>2)return null;return dc;
-}
-function resolveDefense(defCard,attackCard){if(defCard.id==='a-4'){const r=attackCard.power-3;return{blocked:r<=0};}if(defCard.id==='a-7')return{blocked:attackCard.power<=2};return{blocked:true};}
+
+function resolveDefense(def,atk,who){const boost=G.players[who].defBoost?1:0;if(def.id==='a-4')return{blocked:atk.power<=3+boost};if(def.id==='a-7')return{blocked:atk.power<=2+boost};return{blocked:true};}
 function handleBreakthrough(card){
   const bz=G.players.player.buildZone;const occupied=Object.entries(bz).filter(([,v])=>v);
   if(occupied.length===0){addLog('system','No cards in Build Zone.');return;}
@@ -458,19 +483,20 @@ function handleBreakthrough(card){
   for(const [slot,c] of occupied){html+=`<button class="target-slot-btn" onclick="applyBreakthrough('${slot}','${card.id}')">${suitSymbol(c.suit)} ${c.name} (${c.power} → ${c.power+2})</button>`;}
   html+=`</div><div style="margin-top:12px;"><button class="btn btn-sm" onclick="closeModal()">CANCEL</button></div>`;showModal(html);
 }
-function applyBreakthrough(slot,cardId){closeModal();G.players.player.breakthroughSlot=G.players.player.buildZone[slot].id;G.players.player.hand=G.players.player.hand.filter(c=>c.id!==cardId);G.actionsLeft--;addLog('player','🔥 BREAKTHROUGH on '+G.players.player.buildZone[slot].name+'!');checkEndTurn();renderAll();}
+function applyBreakthrough(slot,cardId){closeModal();if(G.currentPlayer!=='player'||G.actionsLeft<=0)return;G.players.player.breakthroughSlot=G.players.player.buildZone[slot].id;G.players.player.hand=G.players.player.hand.filter(c=>c.id!==cardId);G.actionsLeft--;addLog('player','🔥 BREAKTHROUGH on '+G.players.player.buildZone[slot].name+'!');checkWin();if(G.gameOver)return;checkEndTurn();renderAll();}
 function doAITurn(){
-  if(G.currentPlayer!=='ai')return;
-  setTimeout(()=>{
-    addLog('ai','--- AI THINKING ---');
-    if(G.players.ai.immuneRounds>0)G.players.ai.immuneRounds--;
-    for(let a=0;a<2;a++){
-      if(G.drawPile.length>0&&G.players.ai.hand.length<3){dealCard('ai');addLog('ai','AI drew a card.');continue;}
-      if(aiBuild())continue;if(aiAttack())continue;
-      if(G.players.ai.hand.length<9&&G.drawPile.length>0){dealCard('ai');addLog('ai','AI drew a card.');continue;}break;
+  const game=G;
+  setTimeout(async()=>{
+    if(game!==G||G.gameOver)return;
+    const ai=G.players.ai;
+    for(let a=0;a<2&&!G.gameOver;a++){
+      if(ai.hand.length<3){dealCard('ai');addLog('ai','AI drew a card.');}
+      else if(!aiBuild()&&!(await aiAttack())){if(ai.hand.length>=9)G.discardPile.push(ai.hand.shift());dealCard('ai');addLog('ai','AI drew a card.');}
+      if(game!==G)return;
+      checkCombos('ai');checkBuildZoneComplete('ai');checkWin();renderAll();
     }
-    checkCombos('ai');checkBuildZoneComplete('ai');checkWin();
-    setTimeout(()=>endTurnSwitch(),400);
+    if(ai.immuneRounds>0)ai.immuneRounds--;
+    if(!G.gameOver)setTimeout(()=>{if(game===G)endTurnSwitch();},400);
   },800);
 }
 function aiBuild(){
@@ -478,30 +504,34 @@ function aiBuild(){
   for(const card of hand){if(card.type!=='build')continue;const slot=G.players.ai.buildZone[card.suit];if(!slot||card.power>slot.power){if(!best||card.power>best.power)best=card;}}
   if(best){const slot=G.players.ai.buildZone[best.suit];if(slot)G.discardPile.push(slot);G.players.ai.buildZone[best.suit]=best;G.players.ai.hand=G.players.ai.hand.filter(c=>c.id!==best.id);addLog('ai','AI built '+best.name+' (Power '+best.power+').');addLog('ai','"'+best.def+'"');checkCombos('ai');return true;}return false;
 }
-function aiAttack(){
-  const hand=G.players.ai.hand;const attackCards=hand.filter(c=>c.type==='attack');if(attackCards.length===0)return false;
-  const bz=G.players.player.buildZone;const slots=['foundation','intelligence','deployment','alignment'];const occupied=slots.filter(s=>bz[s]);if(occupied.length===0)return false;
-  if(G.players.player.immuneRounds>0){addLog('ai','AI wanted to attack but your system is immune!');return false;}
-  const target=occupied.reduce((a,b)=>bz[a].power<bz[b].power?a:b);const attackCard=attackCards[0];
-  addLog('ai','AI attacks your '+target+' with '+attackCard.name+'!');
-  const defCard=findPlayerDefenseCard(attackCard);
-  if(defCard){addLog('player','You defend with '+defCard.name+'!');G.players.player.hand=G.players.player.hand.filter(c=>c.id!==defCard.id);if(defCard.specialDefend==='token'){G.players.player.tokens++;addLog('player','+1 token from Ethics Framework.');}if(defCard.specialDefend==='return'){G.players.ai.hand.push(attackCard);addLog('player','AI Safety returned card to AI hand.');}else G.discardPile.push(attackCard);G.players.ai.hand=G.players.ai.hand.filter(c=>c.id!==attackCard.id);return true;}
-  if(G.players.player.tokens>=2&&bz[target]&&bz[target].power>=4){G.players.player.tokens-=2;addLog('player','Spent 2 tokens to block attack!');G.discardPile.push(attackCard);G.players.ai.hand=G.players.ai.hand.filter(c=>c.id!==attackCard.id);return true;}
-  applyAttack(attackCard,'ai',target);G.players.ai.hand=G.players.ai.hand.filter(c=>c.id!==attackCard.id);checkCombos('player');return true;
+async function aiAttack(){
+  const card=G.players.ai.hand.find(c=>c.type==='attack'),me=G.players.player,bz=me.buildZone;
+  if(!card||me.immuneRounds>0)return false;
+  let slots=Object.keys(bz).filter(s=>bz[s]);
+  if(card.attackEffect==='remove-low')slots=slots.filter(s=>bz[s].power<=2&&me.breakthroughSlot!==bz[s].id);
+  if(!slots.length)return false;
+  const slot=slots.reduce((a,b)=>bz[b].power>bz[a].power?b:a);
+  addLog('ai','AI attacks your '+slot+' with '+card.name+'!');
+  await resolveAttack(card,'ai',slot);return true;
 }
-function findPlayerDefenseCard(attackCard){const hand=G.players.player.hand;const defCards=hand.filter(c=>c.type==='defend');if(defCards.length===0)return null;defCards.sort((a,b)=>b.defendPower-a.defendPower);const best=defCards[0];const bz=G.players.player.buildZone;const highValue=['foundation','intelligence','deployment','alignment'].filter(s=>bz[s]).some(s=>bz[s].power>=3);if(!highValue&&attackCard.attackEffect!=='hallucination')return null;return best;}
 function checkEndTurn(){if(G.actionsLeft<=0)addLog('system','Actions used. Click END TURN.');}
-function endTurn(){if(G.currentPlayer!=='player')return;if(G.players.player.immuneRounds>0)G.players.player.immuneRounds--;if(G.survivalRound&&G.survivalTriggeredBy){checkFinalWin();return;}endTurnSwitch();}
+function endTurn(){if(G.currentPlayer!=='player'||G.gameOver||document.getElementById('modal-overlay').classList.contains('active'))return;if(G.players.player.immuneRounds>0)G.players.player.immuneRounds--;endTurnSwitch();}
 function endTurnSwitch(){
-  if(G.currentPlayer==='player'){G.currentPlayer='ai';G.actionsLeft=2;renderAll();addLog('ai','--- AI TURN ---');doAITurn();}
-  else{G.currentPlayer='player';G.actionsLeft=2;renderAll();addLog('player','--- YOUR TURN ---');if(G.survivalRound)addLog('system','⚠ SURVIVAL ROUND: Survive to win!');}
+  G.currentPlayer=G.currentPlayer==='player'?'ai':'player';G.actionsLeft=2;
+  if(G.currentPlayer==='player')G.turn++;
+  if(G.survivalRound&&G.survivalTriggeredBy===G.currentPlayer){checkFinalWin();if(G.gameOver)return;checkWin();}
+  renderAll();
+  if(G.currentPlayer==='ai'){addLog('ai','--- AI TURN ---');doAITurn();}
+  else{addLog('player','--- YOUR TURN ---');if(G.survivalRound)addLog('system','⚠ SURVIVAL ROUND: break the AI’s system now!');}
 }
 function checkWin(){
   if(G.gameOver)return;
   for(const p of['player','ai']){
-    if(isBuildZoneComplete(p)&&getPowerScore(p)>=getWinThreshold(p)){
-      if(G.survivalRound&&G.survivalTriggeredBy===p){checkFinalWin();return;}
-      if(!G.survivalRound){G.survivalRound=true;G.survivalTriggeredBy=p;const who=p==='player'?'YOU':'AI';addLog('system','⚠ '+who+' reached Power '+getPowerScore(p)+'! SURVIVAL ROUND!');document.getElementById('survival-notice').style.display='flex';}
+    if(Object.values(G.players[p].buildZone).every(c=>c&&c.rank==='K')){G.gameOver=true;G.winner=p;showWinScreen(p);return;}
+    if(!G.survivalRound&&isBuildZoneComplete(p)&&getPowerScore(p)>=getWinThreshold(p)){
+      G.survivalRound=true;G.survivalTriggeredBy=p;
+      addLog('system','⚠ '+(p==='player'?'YOU':'AI')+' reached Power '+getPowerScore(p)+'! SURVIVAL ROUND!');
+      document.getElementById('survival-notice').style.display='flex';
     }
   }
 }
@@ -536,8 +566,8 @@ function showComboFlash(label){const el=document.getElementById('combo-flash');e
 function showAttackFlash(){const el=document.getElementById('attack-flash');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1500);}
 function showWinScreen(winner){document.getElementById('win-title').textContent=winner==='player'?'VICTORY':'DEFEAT';document.getElementById('win-title').style.color=winner==='player'?'var(--gold)':'var(--attack)';document.getElementById('win-sub').textContent=winner==='player'?'Your AI system achieved operational superiority.':'The AI defeated your system. Try again.';document.getElementById('win-turns').textContent=G.turn;document.getElementById('win-power').textContent=getPowerScore(winner);document.getElementById('win-combos').textContent=G.totalCombosHit;showScreen('win-screen');}
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
-function startGame(mode){showScreen('game-screen');selectedCard=null;pendingAttackCard=null;initGame(mode);}
-function goToTitle(){showScreen('title-screen');}
+function startGame(mode){showScreen('game-screen');selectedCard=null;pendingAttackCard=null;document.getElementById('survival-notice').style.display='none';document.getElementById('log').innerHTML='';closeModal();initGame(mode);}
+function goToTitle(){G={};closeModal();showScreen('title-screen');}
 function showRules(){document.getElementById('rules-overlay').classList.add('active');}
 function closeRules(){document.getElementById('rules-overlay').classList.remove('active');}
 </script>
