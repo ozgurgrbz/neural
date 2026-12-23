@@ -7,8 +7,8 @@ A competitive card game where you race to build a complete AI system before your
 ## How to Play
 
 - Fill all 4 Build Zone slots (Foundation, Intelligence, Deployment, Alignment)
-- Reach a combined Power Score of 20+
-- Survive one Survival Round
+- Reach a combined Power Score of 16+
+- Survive your opponent's next turn
 - OR assemble all 4 Kings for an instant Singularity Victory
 
 ## Cards
