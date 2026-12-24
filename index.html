@@ -159,6 +159,10 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .title-logo{font-size:52px;}
 .mode-cards{flex-direction:column;align-items:center;}
 }
+.modal,#win-screen>div{animation:pop .3s ease;}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.card-name{overflow-wrap:anywhere;}
+#card-info{font-size:12px;color:var(--text2);margin-bottom:8px;min-height:18px;}
 </style>
 </head>
 <body>
@@ -172,7 +176,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
     <div class="mode-cards" style="justify-content:center;">
       <div class="mode-card" onclick="startGame('ai')"><h3>VS AI</h3><p>Play against an AI opponent. Best for learning the game.</p></div>
     </div>
-    <div style="margin-top:24px;"><button class="btn btn-sm" onclick="showRules()">How to Play</button></div>
+    <div style="margin-top:24px;"><button class="btn btn-sm" onclick="showRules()">How to Play</button> <button class="btn btn-sm" onclick="tutorial(0)">Tutorial</button><p id="record" style="margin-top:12px;color:var(--text2)"></p></div>
     <div style="margin-top:40px;font-family:'Space Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:2px;">54 CARDS · 4 SUITS · 8 COMBOS · 2 JOKERS</div>
   </div>
 </div>
@@ -183,7 +187,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
     <div id="turn-info" class="turn-info">TURN 1 · PLAYER'S TURN</div>
     <div style="display:flex;gap:8px;align-items:center;">
       <div id="phase-badge" class="phase-badge">CHOOSE ACTION</div>
-      <button class="btn btn-sm" onclick="goToTitle()">MENU</button>
+      <button class="btn btn-sm" onclick="startGame('ai')">RESTART</button><button class="btn btn-sm" id="sound" onclick="toggleSound()">SOUND: OFF</button><button class="btn btn-sm" onclick="goToTitle()">MENU</button>
     </div>
   </div>
   <div class="status-bar">
@@ -253,6 +257,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
   <div class="hand-area">
     <div class="guide">First turn: click a BUILD card, press Build, then click the matching slot. You get 2 actions, then press End Turn.</div>
     <div class="hand-label">YOUR HAND — Click card to select, then choose action · <span id="selected-card-name" style="color:var(--gold);">No card selected</span></div>
+    <div id="card-info"></div>
     <div id="player-hand" class="hand-cards"></div>
   </div>
 </div>
@@ -570,6 +575,27 @@ function startGame(mode){showScreen('game-screen');selectedCard=null;pendingAtta
 function goToTitle(){G={};closeModal();showScreen('title-screen');}
 function showRules(){document.getElementById('rules-overlay').classList.add('active');}
 function closeRules(){document.getElementById('rules-overlay').classList.remove('active');}
+
+// ── Extras: card details, tutorial, sound, win/loss record ──
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const baseRenderHand=renderHand;
+renderHand=function(){baseRenderHand();const c=selectedCard&&G.players.player.hand.find(c=>c.id===selectedCard.cardId);document.getElementById('card-info').textContent=c?c.name+': '+c.def:'Select a card to read what it means.';};
+const STEPS=[['Your goal','Fill all four slots and reach Power 16. Then survive the AI’s next turn.'],['Build','Select a BUILD card, press Build, then click the slot with the same suit.'],['Attack and defend','Use ATTACK cards on the AI’s slots. When it attacks you, a popup may let you block.'],['Your turn','You get 2 actions. Press End Turn when you are done.']];
+function tutorial(i){
+  if(i>=STEPS.length){store.set('neural-tutorial',1);closeModal();return;}
+  showModal('<h2>'+STEPS[i][0]+'</h2><p>'+STEPS[i][1]+'</p><div class="modal-btns"><button class="btn btn-sm" onclick="tutorial(9)">Skip</button><button class="btn btn-sm btn-primary" onclick="tutorial('+(i+1)+')">'+(i===STEPS.length-1?'Play':'Next')+'</button></div>');
+}
+let soundOn=false,audio=null;
+function beep(freq,time){if(!soundOn)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.value=.05;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+time);}
+function toggleSound(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=audio||new A();soundOn=!soundOn;document.getElementById('sound').textContent='SOUND: '+(soundOn?'ON':'OFF');beep(660,.1);}
+const baseLog=addLog;
+addLog=function(type,msg){baseLog(type,msg);if(type==='attack')beep(160,.3);else if(type==='combo')beep(880,.2);else if(type==='player')beep(440,.05);};
+function showRecord(){const r=store.get('neural-record',{w:0,l:0});document.getElementById('record').textContent='Your record: '+r.w+' wins, '+r.l+' losses';}
+const baseWin=showWinScreen;
+showWinScreen=function(w){const r=store.get('neural-record',{w:0,l:0});r[w==='player'?'w':'l']++;store.set('neural-record',r);showRecord();baseWin(w);beep(w==='player'?990:200,.6);};
+const baseStart=startGame;
+startGame=function(mode){baseStart(mode);if(!store.get('neural-tutorial',0))tutorial(0);};
+showRecord();
 </script>
 </body>
 </html>
