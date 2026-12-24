@@ -7,9 +7,9 @@ A browser card game where you race an AI opponent to assemble a complete AI syst
 ## Screenshots
 *Game states staged for illustration.*
 
-![Game board](screenshots/board.png)
-![Card details](screenshots/card-details.png)
-![Victory screen](screenshots/victory.png)
+![Game board](board.png)
+![Card details](card-details.png)
+![Victory screen](victory.png)
 
 ## How to play
 1. Each turn you take 2 actions: draw, build or attack. Then press **End Turn**.
